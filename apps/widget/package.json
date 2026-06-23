@@ -1,0 +1,19 @@
+{
+  "name": "@si/widget",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@medv/finder": "^4.0.2",
+    "html-to-image": "^1.11.13"
+  },
+  "devDependencies": {
+    "@si/shared": "workspace:*",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.7.2"
+  }
+}

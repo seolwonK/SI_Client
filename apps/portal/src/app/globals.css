@@ -1,0 +1,126 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * 디자인 토큰 — 따뜻한 종이톤 배경 + 잉크 텍스트 + 절제된 clay 액센트.
+ * 의도: B2B 도구다운 차분함. 기본 AI 블루/퍼플 회피, oklch 조화 팔레트.
+ */
+:root {
+  --radius: 0.625rem;
+
+  --background: oklch(0.992 0.004 95);      /* 따뜻한 종이 */
+  --foreground: oklch(0.23 0.012 60);       /* 잉크 */
+
+  --card: oklch(1 0.001 95);
+  --card-foreground: oklch(0.23 0.012 60);
+  --popover: oklch(1 0.001 95);
+  --popover-foreground: oklch(0.23 0.012 60);
+
+  --primary: oklch(0.27 0.012 60);          /* 잉크 — 주요 CTA */
+  --primary-foreground: oklch(0.985 0.004 95);
+
+  --secondary: oklch(0.962 0.006 90);
+  --secondary-foreground: oklch(0.28 0.012 60);
+
+  --muted: oklch(0.965 0.006 90);
+  --muted-foreground: oklch(0.53 0.012 70);
+
+  --accent: oklch(0.93 0.035 52);           /* clay 틴트 — hover/active 배경 */
+  --accent-foreground: oklch(0.42 0.10 46); /* clay-dark 텍스트 */
+
+  --brand: oklch(0.58 0.13 46);             /* clay — 링크/포인트 */
+  --brand-foreground: oklch(0.985 0.004 95);
+
+  --destructive: oklch(0.58 0.17 25);
+  --destructive-foreground: oklch(0.985 0.004 95);
+
+  --border: oklch(0.905 0.006 80);
+  --input: oklch(0.905 0.006 80);
+  --ring: oklch(0.58 0.13 46);              /* clay 포커스 링 */
+
+  --sidebar: oklch(0.982 0.005 95);
+  --sidebar-foreground: oklch(0.23 0.012 60);
+  --sidebar-accent: oklch(0.93 0.035 52);
+  --sidebar-accent-foreground: oklch(0.42 0.10 46);
+  --sidebar-border: oklch(0.905 0.006 80);
+}
+
+.dark {
+  --background: oklch(0.18 0.008 70);
+  --foreground: oklch(0.95 0.004 95);
+  --card: oklch(0.21 0.009 70);
+  --card-foreground: oklch(0.95 0.004 95);
+  --popover: oklch(0.21 0.009 70);
+  --popover-foreground: oklch(0.95 0.004 95);
+  --primary: oklch(0.95 0.004 95);
+  --primary-foreground: oklch(0.24 0.012 60);
+  --secondary: oklch(0.27 0.009 70);
+  --secondary-foreground: oklch(0.95 0.004 95);
+  --muted: oklch(0.27 0.009 70);
+  --muted-foreground: oklch(0.7 0.01 75);
+  --accent: oklch(0.32 0.04 50);
+  --accent-foreground: oklch(0.86 0.07 55);
+  --brand: oklch(0.68 0.12 48);
+  --brand-foreground: oklch(0.18 0.008 70);
+  --destructive: oklch(0.62 0.17 25);
+  --destructive-foreground: oklch(0.95 0.004 95);
+  --border: oklch(0.30 0.008 70);
+  --input: oklch(0.32 0.008 70);
+  --ring: oklch(0.68 0.12 48);
+  --sidebar: oklch(0.2 0.009 70);
+  --sidebar-foreground: oklch(0.95 0.004 95);
+  --sidebar-accent: oklch(0.32 0.04 50);
+  --sidebar-accent-foreground: oklch(0.86 0.07 55);
+  --sidebar-border: oklch(0.30 0.008 70);
+}
+
+@theme inline {
+  --font-sans: Pretendard, "Pretendard Variable", ui-sans-serif, system-ui,
+    "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+  }
+}

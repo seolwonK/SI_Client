@@ -1,0 +1,32 @@
+{
+  "name": "si-portal",
+  "private": true,
+  "version": "0.1.0",
+  "description": "SI 클라이언트 요청·운영 통합 포털 (monorepo)",
+  "packageManager": "pnpm@9.12.3",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "db:migrate": "node --env-file-if-exists=.env packages/db/scripts/migrate.mjs",
+    "db:seed": "node --env-file-if-exists=.env packages/db/scripts/seed.mjs",
+    "db:reset": "node --env-file-if-exists=.env packages/db/scripts/reset.mjs",
+    "db:smoke": "node --env-file-if-exists=.env packages/db/scripts/smoke.mjs",
+    "format": "prettier --write \"**/*.{ts,tsx,md,json}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.3.3",
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.2"
+  },
+  "pnpm": {
+    "overrides": {
+      "ioredis": "5.11.1"
+    }
+  }
+}

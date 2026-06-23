@@ -1,0 +1,27 @@
+{
+  "name": "@si/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "migrate": "node --env-file-if-exists=../../.env ./scripts/migrate.mjs",
+    "seed": "node --env-file-if-exists=../../.env ./scripts/seed.mjs",
+    "reset": "node --env-file-if-exists=../../.env ./scripts/reset.mjs",
+    "smoke": "node --env-file-if-exists=../../.env ./scripts/smoke.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "postgres": "^3.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "bcryptjs": "^2.4.3",
+    "typescript": "^5.7.2"
+  }
+}

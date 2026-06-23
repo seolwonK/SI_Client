@@ -1,0 +1,48 @@
+# 로컬 개발 인프라: PostgreSQL 16 (pgvector + ltree) + Redis + MinIO(S3 호환)
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: si_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: si
+      POSTGRES_PASSWORD: si_dev_pw
+      POSTGRES_DB: si_portal
+    ports:
+      # 호스트 5432/5433 이 다른 프로젝트와 충돌하여 5440 으로 매핑
+      - "5440:5432"
+    volumes:
+      - si_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U si -d si_portal"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: si_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - si_redisdata:/data
+
+  minio:
+    image: minio/minio:latest
+    container_name: si_minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - si_miniodata:/data
+
+volumes:
+  si_pgdata:
+  si_redisdata:
+  si_miniodata:
