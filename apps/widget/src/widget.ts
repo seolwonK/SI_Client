@@ -87,7 +87,9 @@ async function captureRegionShot(rect: {
 }): Promise<string | undefined> {
   try {
     return await withWidgetHidden(async () => {
-      const full = await toCanvas(document.body, { pixelRatio: PIXEL_RATIO, cacheBust: false });
+      // documentElement(html) 기준 캡처 → 그 원점이 문서 좌표(0,0)와 일치해
+      // (clientRect + scroll) 로 계산한 crop 좌표가 body margin 영향 없이 맞아떨어진다.
+      const full = await toCanvas(document.documentElement, { pixelRatio: PIXEL_RATIO, cacheBust: false });
       const sx = (rect.left + window.scrollX) * PIXEL_RATIO;
       const sy = (rect.top + window.scrollY) * PIXEL_RATIO;
       const sw = Math.max(1, rect.width * PIXEL_RATIO);
@@ -292,7 +294,7 @@ function openPanel(capture: ElementCapturePayload, screenshotDataUrl?: string) {
     <div class="panel">
       <div class="title">수정 요청 보내기</div>
       <div class="hint">${escapeHtml(capture.domPathHumanized ?? "")}</div>
-      ${screenshotDataUrl ? `<img class="shot" src="${screenshotDataUrl}" alt="캡처 미리보기" />` : ""}
+      ${screenshotDataUrl ? `<img class="shot" src="${escapeHtml(screenshotDataUrl)}" alt="캡처 미리보기" />` : ""}
       <input id="t" placeholder="제목 (예: 이 버튼 색상 변경)" />
       <textarea id="c" placeholder="원하는 변경 내용을 적어주세요"></textarea>
       <div class="row"><button id="cancel">취소</button><button id="send">보내기</button></div>
