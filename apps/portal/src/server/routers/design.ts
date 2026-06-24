@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { withTenant } from "@si/db";
+import { resolveImageUrl } from "@si/storage";
 import { convertToDesignDoc } from "@si/design-import";
 import { urlBlockReason, hostMatchesAnyDomain } from "@si/shared";
 import type { PageSnapshot, SnapshotNode, DesignDoc } from "@si/shared";
@@ -94,7 +95,12 @@ export const designRouter = router({
       );
       const row = rows[0];
       if (!row) throw new TRPCError({ code: "NOT_FOUND" });
-      return { ...row, tree: asObj<PageSnapshot>(row.tree) };
+      // screenshot_s3_key(객체 KEY 또는 폴백 dataURL) → 표시가능 URL 로 해석해 반환
+      return {
+        ...row,
+        tree: asObj<PageSnapshot>(row.tree),
+        screenshot_s3_key: await resolveImageUrl(row.screenshot_s3_key),
+      };
     }),
 
   listSnapshots: protectedProcedure.query(async ({ ctx }) => {

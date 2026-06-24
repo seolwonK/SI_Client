@@ -1,5 +1,6 @@
 import { sql, withTenant } from "@si/db";
 import { widgetSubmitInput } from "@si/shared";
+import { persistImageDataUrl } from "@si/storage";
 import { enqueueTriage } from "@/server/queue";
 
 function originHost(origin: string | null): string | null {
@@ -82,15 +83,17 @@ export async function POST(req: Request) {
     `;
     const reqId = reqRow!.id;
 
-    // 스크린샷(클라이언트 캡처 dataURL)이 있으면 attachment 로 저장하고 캡처에 연결.
-    // 단일 요소(cssSelector)면 ELEMENT_SHOT, 영역 선택이면 ANNOTATED_IMG. (S3 미구성 → dataURL 을 s3_key 에 보관)
+    // 스크린샷(클라이언트 캡처 dataURL)이 있으면 객체 스토리지에 적재 후 attachment 로 저장하고 캡처에 연결.
+    // 단일 요소(cssSelector)면 ELEMENT_SHOT, 영역 선택이면 ANNOTATED_IMG.
+    // 스토리지 구성 시 s3_key 에는 객체 KEY 가, 미구성 시 dataURL 이 그대로 저장된다(폴백).
     let screenshotAttachmentId: string | null = null;
     if (capture.screenshotDataUrl) {
       const kind = capture.cssSelector ? "ELEMENT_SHOT" : "ANNOTATED_IMG";
+      const s3Key = await persistImageDataUrl(capture.screenshotDataUrl, "captures");
       const [att] = await tx<{ id: string }[]>`
         INSERT INTO attachment (tenant_id, request_id, kind, s3_key, mime)
         VALUES (${site.tenant_id}::uuid, ${reqId}::uuid, ${kind}::attachment_kind,
-                ${capture.screenshotDataUrl}, 'image/jpeg')
+                ${s3Key}, 'image/jpeg')
         RETURNING id
       `;
       screenshotAttachmentId = att!.id;

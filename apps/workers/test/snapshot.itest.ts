@@ -3,6 +3,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
 import { sql, withTenant } from "@si/db";
 import { convertToDesignDoc } from "@si/design-import";
+import { resolveImageUrl, isDataUrl } from "@si/storage";
 import type { PageSnapshot, SnapshotNode } from "@si/shared";
 import { handleSnapshot } from "../src/handlers/snapshot";
 
@@ -45,7 +46,13 @@ try {
   );
   ok(snap!.status === "READY", `상태 READY (실제 ${snap!.status})`);
   ok(!!snap!.tree, "PageSnapshot tree 저장됨");
-  ok(!!snap!.screenshot_s3_key?.startsWith("data:image"), "스크린샷(data URL) 저장됨");
+  // 스토리지 모드 무관: 폴백(dataURL) 또는 객체 KEY → resolveImageUrl 로 표시 URL 해석.
+  ok(!!snap!.screenshot_s3_key, "스크린샷 참조 저장됨(키 또는 dataURL)");
+  const shotUrl = await resolveImageUrl(snap!.screenshot_s3_key);
+  ok(
+    !!shotUrl && (isDataUrl(shotUrl) || /^https?:\/\//.test(shotUrl)),
+    `스크린샷 표시 URL 해석됨 (${shotUrl?.slice(0, 24)}…)`,
+  );
 
   const treeObj = (typeof snap!.tree === "string" ? JSON.parse(snap!.tree) : snap!.tree) as PageSnapshot;
   console.log(`  (debug) typeof tree=${typeof snap!.tree}, root.tag=${treeObj.root?.tag}, body children=${treeObj.root?.children?.length}`);

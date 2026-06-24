@@ -2,6 +2,7 @@ import { chromium } from "playwright";
 import { lookup } from "node:dns/promises";
 import { withTenant } from "@si/db";
 import { serializePage } from "@si/design-import/serialize";
+import { persistImageDataUrl } from "@si/storage";
 import { isPrivateIp, urlBlockReason } from "@si/shared";
 import type { SnapshotJobData, PageSnapshot } from "@si/shared";
 
@@ -94,10 +95,12 @@ export async function handleSnapshot(
     const tree = await evaluate(serializePage);
     const shot = await page.screenshot({ type: "jpeg", quality: 60 });
     const dataUrl = "data:image/jpeg;base64," + shot.toString("base64");
+    // 객체 스토리지 구성 시 KEY 로, 미구성 시 dataURL 그대로 저장(폴백).
+    const screenshotRef = await persistImageDataUrl(dataUrl, "snapshots");
 
     await withTenant(tenantId, (tx) =>
       tx`UPDATE site_snapshot
-         SET tree = ${JSON.stringify(tree)}::jsonb, screenshot_s3_key = ${dataUrl}, status = 'READY', error = NULL
+         SET tree = ${JSON.stringify(tree)}::jsonb, screenshot_s3_key = ${screenshotRef}, status = 'READY', error = NULL
          WHERE id = ${snapshotId}::uuid`,
     );
   } catch (err) {

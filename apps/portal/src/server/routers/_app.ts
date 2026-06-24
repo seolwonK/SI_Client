@@ -5,6 +5,7 @@ import { quoteRouter } from "./quote";
 import { healthRouter } from "./health";
 import { notificationRouter } from "./notification";
 import { designRouter } from "./design";
+import { deploymentRouter } from "./deployment";
 
 export const appRouter = router({
   request: requestRouter,
@@ -13,6 +14,7 @@ export const appRouter = router({
   health: healthRouter,
   notification: notificationRouter,
   design: designRouter,
+  deployment: deploymentRouter,
 });
 
 export type AppRouter = typeof appRouter;

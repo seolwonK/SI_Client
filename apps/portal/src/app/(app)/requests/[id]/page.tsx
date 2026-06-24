@@ -15,6 +15,7 @@ import {
   ExternalLink,
   Send,
   CornerDownRight,
+  Rocket,
 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { StatusBadge, TypeBadge, PriorityBadge } from "@/components/badges";
@@ -48,6 +49,7 @@ export default function RequestDetailPage() {
   const detail = trpc.request.get.useQuery({ id });
   const internalUsers = trpc.project.internalUsers.useQuery(undefined, { enabled: internal });
   const quotes = trpc.quote.listByRequest.useQuery({ requestId: id });
+  const deployments = trpc.deployment.listByRequest.useQuery({ requestId: id });
 
   const refresh = () => utils.request.get.invalidate({ id });
   const refreshQuote = () => {
@@ -79,10 +81,21 @@ export default function RequestDetailPage() {
     onSuccess: () => { refreshQuote(); toast.success("견적을 처리했습니다."); },
     onError: (e) => toast.error(e.message),
   });
+  const markDeployed = trpc.deployment.markDeployed.useMutation({
+    onSuccess: () => {
+      setDepVersion(""); setDepNotes("");
+      utils.deployment.listByRequest.invalidate({ requestId: id });
+      refresh();
+      toast.success("배포 반영을 기록했습니다.");
+    },
+    onError: (e) => toast.error(e.message),
+  });
 
   const [comment, setComment] = useState("");
   const [qHours, setQHours] = useState("");
   const [qAmount, setQAmount] = useState("");
+  const [depVersion, setDepVersion] = useState("");
+  const [depNotes, setDepNotes] = useState("");
 
   if (detail.isLoading) return <p className="text-sm text-muted-foreground">불러오는 중...</p>;
   if (detail.error) return <p className="text-sm text-destructive">{detail.error.message}</p>;
@@ -295,6 +308,61 @@ export default function RequestDetailPage() {
           </CardContent>
         </Card>
       )}
+
+      {/* 배포 반영 (요청 ↔ 배포 추적) */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-sm">
+            <Rocket className="size-4 text-brand" />배포 반영
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3 pt-0">
+          {deployments.data && deployments.data.length > 0 ? (
+            <ul className="flex flex-col gap-1.5 text-sm">
+              {deployments.data.map((d) => (
+                <li key={d.id} className="flex flex-wrap items-center gap-2">
+                  <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{d.version ?? "—"}</code>
+                  <span className="text-xs text-muted-foreground">
+                    {d.deployed_at ? new Date(d.deployed_at).toLocaleString("ko-KR") : ""}
+                  </span>
+                  {d.notes && <span className="text-foreground/80">{d.notes}</span>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">아직 연결된 배포가 없습니다.</p>
+          )}
+          {internal && (
+            <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+              <Input
+                value={depVersion}
+                onChange={(e) => setDepVersion(e.target.value)}
+                placeholder="배포 버전 (예: v1.3.0)"
+                className="w-44"
+              />
+              <Input
+                value={depNotes}
+                onChange={(e) => setDepNotes(e.target.value)}
+                placeholder="비고 (선택)"
+                className="min-w-48 flex-1"
+              />
+              <Button
+                size="sm"
+                disabled={markDeployed.isPending || depVersion.trim().length === 0}
+                onClick={() =>
+                  markDeployed.mutate({
+                    requestId: id,
+                    version: depVersion.trim(),
+                    notes: depNotes.trim() || undefined,
+                  })
+                }
+              >
+                <Rocket className="size-4" />반영 완료 처리
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* 파생 요청 */}
       <Card>

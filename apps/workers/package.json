@@ -8,6 +8,11 @@
     "start": "node --env-file-if-exists=../../.env --import tsx src/index.ts",
     "itest": "node --env-file-if-exists=../../.env --import tsx test/integration.ts",
     "itest:snapshot": "node --env-file-if-exists=../../.env --import tsx test/snapshot.itest.ts",
+    "itest:health": "node --env-file-if-exists=../../.env --import tsx test/health.itest.ts",
+    "itest:ssrf": "node --env-file-if-exists=../../.env --import tsx test/ssrf.itest.ts",
+    "itest:designimport": "node --env-file-if-exists=../../.env --import tsx test/designimport.itest.ts",
+    "itest:deploy": "node --env-file-if-exists=../../.env --import tsx test/deployment.itest.ts",
+    "itest:storage": "node --env-file-if-exists=../../.env --import tsx test/storage.itest.ts",
     "capture": "node --env-file-if-exists=../../.env --import tsx test/capture.ts",
     "typecheck": "tsc --noEmit"
   },
@@ -16,6 +21,7 @@
     "@si/db": "workspace:*",
     "@si/design-import": "workspace:*",
     "@si/shared": "workspace:*",
+    "@si/storage": "workspace:*",
     "bullmq": "^5.34.5",
     "ioredis": "^5.4.2",
     "playwright": "^1.49.1"

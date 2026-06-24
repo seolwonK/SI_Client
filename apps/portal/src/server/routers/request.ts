@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { sql, withTenant } from "@si/db";
+import { resolveImageUrl } from "@si/storage";
 import {
   createRequestInput,
   listRequestsInput,
@@ -194,6 +195,14 @@ export const requestRouter = router({
           ORDER BY ec.created_at DESC
         `;
 
+        // s3_key(객체 KEY 또는 레거시/폴백 dataURL) → 표시가능 URL(presigned 또는 dataURL)
+        const elementCapturesResolved = await Promise.all(
+          elementCaptures.map(async (cap) => ({
+            ...cap,
+            screenshot_url: await resolveImageUrl(cap.screenshot_url),
+          })),
+        );
+
         return {
           request,
           children,
@@ -201,7 +210,7 @@ export const requestRouter = router({
           comments,
           aiTriage: aiTriage ?? null,
           duplicates,
-          elementCaptures,
+          elementCaptures: elementCapturesResolved,
         };
       });
     }),

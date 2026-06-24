@@ -29,3 +29,6 @@ Thumbs.db
 # misc
 coverage/
 *.tsbuildinfo
+
+# omc 오케스트레이션 런타임 상태(세션/리플레이/체크포인트) — 로컬 전용
+.omc/

@@ -88,7 +88,7 @@ export interface Request {
   body: string;
   status: RequestStatus;
   priority: Priority | null;
-  author_user_id: string;
+  author_user_id: string | null; // 위젯 익명 캡처는 NULL (008_widget.sql: DROP NOT NULL)
   owner_user_id: string | null;
   created_at: Date;
   updated_at: Date;
@@ -201,5 +201,55 @@ export interface Quote {
   status: QuoteStatus;
   created_by_user_id: string | null;
   valid_until: Date | null;
+  created_at: Date;
+}
+
+export interface QuoteApproval {
+  id: string;
+  tenant_id: string;
+  quote_id: string;
+  decided_by_user_id: string | null;
+  decision: QuoteStatus | null;
+  signature: unknown;
+  decided_at: Date;
+}
+
+export interface Deployment {
+  id: string;
+  tenant_id: string;
+  site_id: string;
+  version: string | null;
+  deployed_at: Date | null;
+  notes: string | null;
+  created_at: Date;
+}
+
+export interface RequestDeploymentLink {
+  tenant_id: string;
+  request_id: string;
+  deployment_id: string;
+}
+
+export interface HealthResult {
+  id: string;
+  tenant_id: string;
+  site_id: string;
+  checked_at: Date;
+  uptime_ok: boolean | null;
+  response_ms: number | null;
+  tests_passed: number | null;
+  tests_failed: number | null;
+  details: unknown;
+}
+
+export interface Notification {
+  id: string;
+  tenant_id: string;
+  organization_id: string | null;
+  audience: "INTERNAL" | "ORG";
+  title: string;
+  body: string | null;
+  request_id: string | null;
+  read: boolean;
   created_at: Date;
 }
